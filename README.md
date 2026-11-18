@@ -35,10 +35,10 @@ Image sequence (the default picture: every frame as WebP, drawn on a canvas and 
 ```bash
 mkdir -p assets/seq/d assets/seq/m
 ffmpeg -i clip-original.mp4 -vf scale=1280:-2 -c:v libwebp -quality 62 -compression_level 6 assets/seq/d/%03d.webp
-ffmpeg -i clip-original.mp4 -vf scale=828:-2 -c:v libwebp -quality 58 -compression_level 6 assets/seq/m/%03d.webp
+ffmpeg -i clip-original.mp4 -vf "crop=810:1080:555:0" -c:v libwebp -quality 55 -compression_level 6 assets/seq/m/%03d.webp
 ```
 
-If the frame count or rate changes, update `data-seq-count` and `data-seq-fps` on the `<canvas>` in `index.html`. Weight: about 3.8 MB on desktop and 2.3 MB on phones, against 4.6 MB and 3.1 MB for the MP4s.
+The phone sequence is a full-resolution vertical crop (x 555–1365 of the 1920×1080 frame), used on portrait screens up to 3:4. It is drawn where it sits inside the full frame, so `data-seq-mobile-crop` must match the ffmpeg crop. Wider screens use the desktop sequence. If the frame count or rate changes, update `data-seq-count` and `data-seq-fps` on the `<canvas>` in `index.html`. Weight: about 3.8 MB on desktop and 3.2 MB on phones.
 
 Posters and fallback frames (frame indices 0, 47, 95, 142, 190, 238 of 239):
 

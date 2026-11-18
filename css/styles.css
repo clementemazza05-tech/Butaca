@@ -115,10 +115,18 @@ body::after {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: max(14px, env(safe-area-inset-top)) var(--gutter) 14px;
   pointer-events: none;
+  transition: background-color .35s var(--ease), box-shadow .35s var(--ease), padding .35s var(--ease);
+}
+/* Past the film the nav gets a ground, so headings never run under the logo and pills */
+.nav.is-solid {
+  background: rgba(15, 15, 18, .82);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 0 var(--line);
+  padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px;
 }
 .nav > *, .nav__links > * { pointer-events: auto; }
 .nav__links { display: flex; gap: 8px; }
-.nav .pill { min-height: 40px; font-size: 13px; }
+.nav .pill { min-height: 44px; font-size: 13px; }
 /* Brand mark: just the chair, no pill */
 .nav__logo {
   display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin-left: -6px;
@@ -382,6 +390,7 @@ html.film-on .debug:not([hidden]) { display: block; position: absolute; inset: 0
 .reel__head { font-size: clamp(26px, 2.6vw, 38px); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; }
 .reel__tab {
   all: unset; display: block; cursor: default; font: inherit; letter-spacing: inherit; color: var(--white); text-wrap: balance;
+  padding: 8px 0; margin: -8px 0; /* 44px touch target without moving the layout */
 }
 .reel__body p { margin-top: 12px; max-width: 42ch; color: rgba(255, 255, 255, .8); }
 .reel__link { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 18px; font-size: 15px; font-weight: 700; text-decoration: none; }
@@ -535,15 +544,15 @@ html.film-on .debug:not([hidden]) { display: block; position: absolute; inset: 0
 .talk__done-txt { color: rgba(255, 255, 255, .78); }
 .talk__again { all: unset; cursor: pointer; margin-top: 8px; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .talk__again:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; border-radius: 4px; }
-.talk__contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; margin-top: clamp(40px, 6vw, 72px); font-size: 14px; color: var(--gris); }
-.talk__contact a { color: var(--white); text-decoration: none; }
+.talk__contact { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 28px; margin-top: clamp(40px, 6vw, 72px); font-size: 14px; color: var(--gris); }
+.talk__contact a { display: inline-block; padding: 13px 0; color: var(--white); text-decoration: none; }
 .talk__contact a:hover { text-decoration: underline; }
 
 .footer { padding: 36px 0 max(36px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(255, 255, 255, .06); font-size: 13px; color: var(--gris); }
 .footer__row { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-.footer__brand { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 16px; letter-spacing: .06em; color: var(--white); text-decoration: none; }
+.footer__brand { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 16px; letter-spacing: .06em; color: var(--white); text-decoration: none; }
 .footer__links { display: flex; gap: 18px; }
-.footer__links a { text-decoration: none; padding: 10px 0; }
+.footer__links a { display: inline-block; text-decoration: none; padding: 12px 0; }
 .footer__links a:hover { color: var(--white); }
 .footer__copy { margin-left: auto; }
 

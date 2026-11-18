@@ -61,6 +61,7 @@
   initForm();
   initReel();
   initFlow();
+  initNav();
 
   if (!root.classList.contains('film-on') || reduceMotion) {
     initSmoothScroll(false);
@@ -261,14 +262,18 @@
 
   /* ---- image sequence: every frame preloaded, drawn on a canvas and blended with the next ----
      Blending the in-between keeps a 24 fps clip fluid at any scroll speed, with no seek latency. */
-  const seq = { imgs: [], ok: [], n: 0, fps: 24, ctx: null, failed: 0 };
+  const seq = { imgs: [], ok: [], n: 0, fps: 24, ctx: null, failed: 0, crop: null };
   let seqDrawn = -1, seqT = 0;
   function loadSeq() {
     seq.n = +canvas.dataset.seqCount; seq.fps = +canvas.dataset.seqFps || 24;
     D = seq.n / seq.fps;
     seq.ctx = canvas.getContext('2d', { alpha: false });
     root.classList.add('mode-seq');
-    const base = innerWidth < 768 ? canvas.dataset.seqMobile : canvas.dataset.seqDesktop;
+    // Portrait phones get a full-resolution vertical crop of the 1920x1080 frame (sharper where it shows);
+    // anything wider than 3:4 needs the whole frame, so it gets the desktop sequence.
+    const portrait = innerWidth < 768 && innerWidth / innerHeight <= 0.75;
+    const base = portrait ? canvas.dataset.seqMobile : canvas.dataset.seqDesktop;
+    seq.crop = portrait && canvas.dataset.seqMobileCrop ? canvas.dataset.seqMobileCrop.split(' ').map(Number) : null;
     // Coarse to fine: every 32nd frame first, then fill in, so any scroll position has a near frame early
     const order = [], seen = new Set();
     for (const step of [32, 16, 8, 4, 2, 1]) for (let i = 0; i < seq.n; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
@@ -309,9 +314,18 @@
     if (ia < 0) return; // nothing yet: the poster stays up
     const ctx = seq.ctx, cw = canvas.width, ch = canvas.height;
     const draw = (img, alpha) => {
+      ctx.globalAlpha = alpha;
+      if (seq.crop) {
+        // A crop of the full frame: place it where it sits inside the full frame's cover box,
+        // so the title, screen rect and seat pin stay aligned to the same coordinates.
+        const [cx, cy, cwSrc, chSrc] = seq.crop;
+        const s = Math.max(cw / 1920, ch / 1080);
+        const ox = (cw - 1920 * s) / 2, oy = (ch - 1080 * s) / 2;
+        ctx.drawImage(img, ox + cx * s, oy + cy * s, cwSrc * s, chSrc * s);
+        return;
+      }
       const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
       const w = img.naturalWidth * s, h = img.naturalHeight * s;
-      ctx.globalAlpha = alpha;
       ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
     };
     draw(seq.imgs[ia], 1);
@@ -495,6 +509,23 @@
       if (focusTarget) setTimeout(() => focusTarget.focus({ preventScroll: true }), lenis ? 1700 : 600);
     });
     return lenis;
+  }
+
+  /* ---- Nav: transparent over the film, solid once the page content scrolls under it ---- */
+  function initNav() {
+    const nav = document.querySelector('.nav');
+    const filmEl = document.querySelector('.film');
+    if (!nav) return;
+    const filmOn = root.classList.contains('film-on') && !reduceMotion;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const edge = filmOn && filmEl ? filmEl.offsetTop + filmEl.offsetHeight - nav.offsetHeight : 40;
+      nav.classList.toggle('is-solid', scrollY > edge);
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
   }
 
   /* ---- Isometric seat map (inline SVG) ---- */
